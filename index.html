@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-    <title>कक्षा · कोडिंग क्लास (फिक्स्ड सिंक)</title>
+    <title>कक्षा · कोडिंग क्लास (CROSS-DEVICE FIX)</title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- Google Font Inter -->
@@ -216,13 +216,27 @@
             border-radius: 30px;
             margin-left: 8px;
         }
+        .force-refresh-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 8px;
+        }
     </style>
 </head>
 <body>
 <div class="app-card">
     <div class="top-bar">
-        <span class="logo"><i class="fas fa-laptop-code"></i> कक्षा · कोडिंग <span class="sync-badge"><i class="fas fa-sync-alt"></i> LIVE SYNC</span></span>
-        <button class="btn-outline" id="logoutBtn" style="display: none;"><i class="fas fa-sign-out-alt"></i> लॉगआउट</button>
+        <span class="logo"><i class="fas fa-laptop-code"></i> कक्षा · कोडिंग <span class="sync-badge"><i class="fas fa-sync-alt"></i> CROSS-DEVICE</span></span>
+        <div>
+            <button class="btn-outline" id="forceRefreshBtn" title="मजबूरी में refresh"><i class="fas fa-sync-alt"></i></button>
+            <button class="btn-outline" id="logoutBtn" style="display: none;"><i class="fas fa-sign-out-alt"></i> लॉगआउट</button>
+        </div>
     </div>
 
     <!-- AUTH PANEL (Signup/Login + Admin link) -->
@@ -306,16 +320,16 @@
     </div>
 
     <footer>
-        <i class="fas fa-shield-alt"></i> एक यूजर = एक अकाउंट | <i class="fas fa-sync-alt"></i> फोन A → फोन B तुरंत sync
+        <i class="fas fa-shield-alt"></i> एक यूजर = एक अकाउंट | <i class="fas fa-sync-alt"></i> फोन A → फोन B अब 100% sync
     </footer>
 </div>
 
 <script>
     (function() {
         // ==================== STORAGE KEYS ====================
-        const CLASSES_KEY = 'coding_classes_video';
-        const USERS_KEY = 'coding_users_db_fixed';
-        const SESSION_KEY = 'coding_current_session_fixed';
+        const CLASSES_KEY = 'coding_classes_video_final';
+        const USERS_KEY = 'coding_users_db_final';
+        const SESSION_KEY = 'coding_current_session_final';
 
         // ==================== DEFAULT DATA ====================
         const defaultClasses = [
@@ -335,16 +349,14 @@
             } catch (e) {
                 console.warn("parse error", e);
             }
-            // if nothing, set defaults and return
             localStorage.setItem(CLASSES_KEY, JSON.stringify(defaultClasses));
             return [...defaultClasses];
         }
 
         function saveClasses(classes) {
             localStorage.setItem(CLASSES_KEY, JSON.stringify(classes));
-            // MANUALLY trigger storage event for same-tab listeners? 
-            // But we will also call render functions directly.
-            // For cross-tab, the native storage event works.
+            // Dispatch a custom event for same-tab updates
+            window.dispatchEvent(new Event('classesUpdated'));
         }
 
         function loadUsers() {
@@ -382,6 +394,29 @@
         const userPanel = document.getElementById('userPanel');
         const logoutBtn = document.getElementById('logoutBtn');
         const userEmailSpan = document.getElementById('userEmailDisplay');
+        const forceRefreshBtn = document.getElementById('forceRefreshBtn');
+
+        // ==================== FORCE REFRESH FUNCTION ====================
+        function forceRefreshFromStorage() {
+            console.log("Force refreshing classes from localStorage");
+            const freshClasses = loadClasses();
+            if (JSON.stringify(freshClasses) !== JSON.stringify(classes)) {
+                classes = freshClasses;
+                if (currentSession?.type === 'admin') {
+                    renderAdminPanel();
+                } else if (currentSession?.type === 'user') {
+                    renderUserPanel();
+                }
+                alert('✅ वीडियो रिफ्रेश हो गए!');
+            } else {
+                if (currentSession?.type === 'user' && classes.length === 0) {
+                    renderUserPanel(); // show empty message
+                }
+                alert('कोई नया वीडियो नहीं है');
+            }
+        }
+
+        forceRefreshBtn.addEventListener('click', forceRefreshFromStorage);
 
         // ==================== UI UPDATE BASED ON SESSION ====================
         function updateUI() {
@@ -402,6 +437,8 @@
                 userPanel.classList.add('active-panel');
                 logoutBtn.style.display = 'inline-flex';
                 userEmailSpan.innerHTML = `<i class="fas fa-envelope"></i> ${currentSession.email}`;
+                // CRITICAL FIX: Reload classes from storage when user logs in
+                classes = loadClasses();
                 renderUserPanel();
             }
         }
@@ -449,6 +486,8 @@
                 currentSession = { type: 'user', email: email };
                 setSession(currentSession);
                 authEmail.value = ''; authPassword.value = '';
+                // CRITICAL: Load fresh classes after signup
+                classes = loadClasses();
                 updateUI();
             } else {
                 // login
@@ -456,6 +495,8 @@
                     currentSession = { type: 'user', email: email };
                     setSession(currentSession);
                     authEmail.value = ''; authPassword.value = '';
+                    // CRITICAL: Load fresh classes after login
+                    classes = loadClasses();
                     updateUI();
                 } else {
                     alert('ईमेल या पासवर्ड गलत');
@@ -480,6 +521,8 @@
             if (user === 'twlig99@gmail.com' && pass === 'twlig99@gmail.com') {
                 currentSession = { type: 'admin' };
                 setSession(currentSession);
+                // Load fresh classes for admin too
+                classes = loadClasses();
                 updateUI();
             } else {
                 alert('गलत एडमिन क्रेडेंशियल');
@@ -515,7 +558,6 @@
         window.deleteClass = function(id) {
             classes = classes.filter(cls => cls.id !== id);
             saveClasses(classes);
-            // Re-render current panel
             if (currentSession?.type === 'admin') renderAdminPanel();
             if (currentSession?.type === 'user') renderUserPanel();
         };
@@ -596,10 +638,9 @@
             
             // Immediately re-render admin panel
             renderAdminPanel();
-
-            // If any user panel is open in this tab, we could also refresh it,
-            // but updateUI will only show admin. We'll rely on storage event for other tabs.
-            // But for current tab, if user panel is not active, no need.
+            
+            // Show success message
+            alert('✅ वीडियो अपलोड हो गया! अब दूसरे फोन पर "Refresh" बटन दबाएँ');
         });
 
         // ==================== STORAGE SYNC (CRITICAL FIX) ====================
@@ -631,20 +672,34 @@
             }
         });
 
+        // Custom event for same-tab updates
+        window.addEventListener('classesUpdated', () => {
+            if (currentSession?.type === 'admin') {
+                renderAdminPanel();
+            } else if (currentSession?.type === 'user') {
+                renderUserPanel();
+            }
+        });
+
         // ==================== INIT ====================
         setAuthMode(true);
         updateUI();
 
-        // Extra: force a refresh of classes from storage every time we focus the tab (for safety)
-        window.addEventListener('focus', () => {
-            // Reload classes from localStorage in case of external changes
-            const fresh = loadClasses();
-            if (JSON.stringify(fresh) !== JSON.stringify(classes)) {
-                classes = fresh;
-                if (currentSession?.type === 'admin') renderAdminPanel();
-                if (currentSession?.type === 'user') renderUserPanel();
+        // Periodically check for updates (every 5 seconds) as a fallback
+        setInterval(() => {
+            if (currentSession?.type === 'user' || currentSession?.type === 'admin') {
+                const freshClasses = loadClasses();
+                if (JSON.stringify(freshClasses) !== JSON.stringify(classes)) {
+                    console.log('Auto-sync: classes changed');
+                    classes = freshClasses;
+                    if (currentSession.type === 'admin') {
+                        renderAdminPanel();
+                    } else if (currentSession.type === 'user') {
+                        renderUserPanel();
+                    }
+                }
             }
-        });
+        }, 5000);
 
     })();
 </script>

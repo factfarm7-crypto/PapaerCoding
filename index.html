@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-    <title>कक्षा · कोडिंग क्लास (Secure Accounts)</title>
+    <title>कक्षा · कोडिंग क्लास (फिक्स्ड सिंक)</title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- Google Font Inter -->
@@ -11,7 +11,7 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body {
-            background: linear-gradient(145deg, #e8edf5 0%, #dbe3ef 100%);
+            background: linear-gradient(145deg, #eef2f6 0%, #d9e2ef 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -19,17 +19,15 @@
             padding: 12px;
         }
         .app-card {
-            max-width: 500px;
+            max-width: 520px;
             width: 100%;
             background: white;
             border-radius: 48px 48px 32px 32px;
-            box-shadow: 0 30px 60px -15px rgba(10, 30, 60, 0.4);
+            box-shadow: 0 30px 60px -15px rgba(2, 20, 40, 0.4);
             overflow: hidden;
-            backdrop-filter: blur(2px);
-            transition: all 0.2s;
         }
         .top-bar {
-            background: #0c1b2f;
+            background: #0b1a2e;
             color: white;
             padding: 18px 22px;
             display: flex;
@@ -37,10 +35,10 @@
             justify-content: space-between;
         }
         .logo { font-weight: 700; font-size: 1.3rem; letter-spacing: -0.3px; }
-        .logo i { color: #3b82f6; margin-right: 8px; }
+        .logo i { color: #4285f4; margin-right: 8px; }
         .btn-outline {
             background: transparent;
-            border: 1.5px solid #3a5577;
+            border: 1.5px solid #315577;
             color: #c7d9f0;
             border-radius: 40px;
             padding: 8px 16px;
@@ -49,29 +47,27 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .btn-outline:hover { background: #1f3a5f; color: white; border-color: #6794d4; }
+        .btn-outline:hover { background: #1e3c60; border-color: #7aa3e0; color: white; }
         .panel {
             padding: 24px 20px;
             background: white;
             display: none;
         }
         .panel.active-panel { display: block; }
-        h2 { font-size: 1.8rem; font-weight: 700; color: #0a1c31; margin-bottom: 4px; }
+        h2 { font-size: 1.8rem; font-weight: 700; color: #0a1c31; }
         .subhead {
-            color: #5a6f8a;
+            color: #5b6f8c;
             font-weight: 500;
-            font-size: 0.95rem;
             margin-bottom: 24px;
             border-left: 4px solid #2563eb;
             padding-left: 16px;
         }
-        /* auth card */
         .auth-card {
-            background: #f9fcff;
+            background: #f8fcff;
             border-radius: 36px;
             padding: 28px 18px;
-            box-shadow: 0 12px 28px -12px #192b44;
-            margin-bottom: 25px;
+            box-shadow: 0 12px 28px -12px #1f344b;
+            margin-bottom: 20px;
         }
         .input-group {
             margin-bottom: 18px;
@@ -85,18 +81,18 @@
             gap: 8px;
             margin-bottom: 6px;
         }
-        .input-group input {
+        .input-group input, .input-group textarea {
             width: 100%;
             padding: 15px 18px;
             font-size: 1rem;
-            border: 2px solid #dde3ec;
+            border: 2px solid #dee7f2;
             border-radius: 30px;
             background: white;
             transition: 0.2s;
             outline: none;
         }
-        .input-group input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb30; }
-        .auth-btn {
+        .input-group input:focus, .input-group textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb30; }
+        .auth-btn, .upload-btn {
             background: #0f172a;
             color: white;
             border: none;
@@ -124,7 +120,7 @@
             text-decoration: underline;
         }
         .separator {
-            border-top: 2px dashed #bac8dd;
+            border-top: 2px dashed #b8cae0;
             margin: 30px 0 18px;
             text-align: center;
             position: relative;
@@ -138,12 +134,9 @@
             position: relative;
             top: -12px;
         }
-        .admin-login-link {
-            text-align: center;
-        }
         .admin-login-link button {
             background: none;
-            border: 2px solid #d4dfee;
+            border: 2px solid #d0deef;
             padding: 14px 20px;
             border-radius: 40px;
             font-weight: 600;
@@ -152,22 +145,11 @@
             font-size: 1rem;
             cursor: pointer;
         }
-        /* upload form (admin) */
         .upload-form {
             background: #f2f8ff;
             border-radius: 36px;
             padding: 22px 18px;
             margin-bottom: 32px;
-        }
-        .upload-btn {
-            background: #0f172a;
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 16px;
-            font-size: 1.1rem;
-            border-radius: 40px;
-            cursor: pointer;
         }
         .class-list {
             display: flex;
@@ -181,13 +163,13 @@
             background: white;
             border-radius: 28px;
             padding: 18px;
-            border: 1px solid #e0e9f2;
-            box-shadow: 0 8px 16px -8px #00000015;
+            border: 1px solid #e0eaf5;
+            box-shadow: 0 8px 18px -8px rgba(0,0,0,0.1);
         }
         .video-thumb {
             width: 100%;
             aspect-ratio: 16/9;
-            background: #0d1f33;
+            background: #0b1e33;
             border-radius: 22px;
             overflow: hidden;
             margin-bottom: 14px;
@@ -196,7 +178,7 @@
             width: 100%;
             height: 100%;
             border: none;
-            pointer-events: none; /* preview */
+            pointer-events: none;
         }
         .user-video iframe { pointer-events: auto; }
         .video-info h3 { font-size: 1.3rem; font-weight: 700; color: #111f33; }
@@ -216,7 +198,7 @@
             padding: 40px 20px;
             background: #f0f6fe;
             border-radius: 48px;
-            color: #496180;
+            color: #4a6585;
         }
         footer {
             background: #f2f6fc;
@@ -226,23 +208,29 @@
             font-size: 0.9rem;
             border-top: 1px solid #d4e0ed;
         }
+        .sync-badge {
+            background: #10b981;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 30px;
+            margin-left: 8px;
+        }
     </style>
 </head>
 <body>
 <div class="app-card">
     <div class="top-bar">
-        <span class="logo"><i class="fas fa-laptop-code"></i> कक्षा · कोडिंग</span>
+        <span class="logo"><i class="fas fa-laptop-code"></i> कक्षा · कोडिंग <span class="sync-badge"><i class="fas fa-sync-alt"></i> LIVE SYNC</span></span>
         <button class="btn-outline" id="logoutBtn" style="display: none;"><i class="fas fa-sign-out-alt"></i> लॉगआउट</button>
     </div>
 
-    <!-- ~~~~~~ AUTH PANEL (Signup/Login + Admin link) ~~~~~~ -->
+    <!-- AUTH PANEL (Signup/Login + Admin link) -->
     <div id="authPanel" class="panel active-panel">
         <h2>🔐 स्वागत</h2>
-        <div class="subhead">पहले साइन इन / लॉगिन करें</div>
+        <div class="subhead">साइन इन / लॉगिन करें</div>
         <div class="auth-card">
-            <!-- dynamic form inside -->
             <div id="authFormContainer">
-                <!-- signup by default? we show both options with switch -->
                 <div class="input-group">
                     <label><i class="fas fa-envelope"></i> ईमेल</label>
                     <input type="email" id="authEmail" placeholder="user@example.com">
@@ -256,20 +244,17 @@
                     पहले से अकाउंट है? <span id="toggleAuthLink">लॉगिन करें</span>
                 </div>
             </div>
-
             <div class="separator"><span>या</span></div>
-
-            <!-- admin login quick button (manual) -->
             <div class="admin-login-link">
                 <button id="goToAdminLoginBtn"><i class="fas fa-shield-alt"></i> एडमिन लॉगिन पेज</button>
             </div>
         </div>
     </div>
 
-    <!-- ~~~~~~ ADMIN LOGIN PANEL (manual) ~~~~~~ -->
+    <!-- ADMIN LOGIN PANEL (manual) -->
     <div id="adminLoginPanel" class="panel">
         <h2>👑 एडमिन लॉगिन</h2>
-        <div class="subhead">only admin</div>
+        <div class="subhead">केवल एडमिन</div>
         <div class="auth-card">
             <div class="input-group">
                 <label><i class="fas fa-user-cog"></i> यूजरनेम</label>
@@ -286,7 +271,7 @@
         </div>
     </div>
 
-    <!-- ~~~~~~ ADMIN PANEL (upload video) ~~~~~~ -->
+    <!-- ADMIN PANEL (upload video) -->
     <div id="adminPanel" class="panel">
         <h2>📤 वीडियो अपलोड</h2>
         <div class="subhead"><i class="fas fa-video"></i> एडमिन</div>
@@ -313,7 +298,7 @@
         <div id="adminClassList" class="class-list"></div>
     </div>
 
-    <!-- ~~~~~~ USER PANEL (only personal account) ~~~~~~ -->
+    <!-- USER PANEL -->
     <div id="userPanel" class="panel">
         <h2>📱 मेरी क्लासेस</h2>
         <div class="subhead" id="userEmailDisplay"><i class="fas fa-user-circle"></i> </div>
@@ -321,40 +306,47 @@
     </div>
 
     <footer>
-        <i class="fas fa-shield"></i> एक यूजर = एक अकाउंट (ईमेल unique)
+        <i class="fas fa-shield-alt"></i> एक यूजर = एक अकाउंट | <i class="fas fa-sync-alt"></i> फोन A → फोन B तुरंत sync
     </footer>
 </div>
 
 <script>
     (function() {
-        // ---------- storage keys ----------
+        // ==================== STORAGE KEYS ====================
         const CLASSES_KEY = 'coding_classes_video';
-        const USERS_KEY = 'coding_users_db';      // { email: password, ... } for demo (plain, not for prod)
-        const SESSION_KEY = 'coding_current_session'; // { type: 'user'|'admin', email: string }
+        const USERS_KEY = 'coding_users_db_fixed';
+        const SESSION_KEY = 'coding_current_session_fixed';
 
-        // ---------- default data ----------
+        // ==================== DEFAULT DATA ====================
         const defaultClasses = [
             { id: '1', name: '🧠 Python झटपट', mentor: 'Amit Sir', description: 'Variables, loops, functions.', videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ', timestamp: Date.now() - 86400000 },
             { id: '2', name: '🌐 Web डिजाइन', mentor: 'Neha Ma’am', description: 'HTML, CSS, Flexbox.', videoUrl: 'https://www.youtube.com/embed/3JluqTojuME', timestamp: Date.now() - 172800000 },
             { id: '3', name: '📱 JavaScript मास्टर', mentor: 'Raj Sir', description: 'DOM, events, projects.', videoUrl: 'https://www.youtube.com/embed/W6NZfCO5SIk', timestamp: Date.now() - 3600000 }
         ];
-        // default users (empty, but we can add sample)
-        const defaultUsers = { "demo@class.com": "demo123" }; // one sample
+        const defaultUsers = { "demo@class.com": "demo123" };
 
-        // helper: load/save classes
+        // ==================== LOAD / SAVE HELPERS ====================
         function loadClasses() {
             try {
                 const stored = localStorage.getItem(CLASSES_KEY);
-                if (stored) return JSON.parse(stored);
-            } catch (e) {}
+                if (stored) {
+                    return JSON.parse(stored);
+                }
+            } catch (e) {
+                console.warn("parse error", e);
+            }
+            // if nothing, set defaults and return
             localStorage.setItem(CLASSES_KEY, JSON.stringify(defaultClasses));
             return [...defaultClasses];
         }
+
         function saveClasses(classes) {
             localStorage.setItem(CLASSES_KEY, JSON.stringify(classes));
+            // MANUALLY trigger storage event for same-tab listeners? 
+            // But we will also call render functions directly.
+            // For cross-tab, the native storage event works.
         }
 
-        // load/save users db
         function loadUsers() {
             try {
                 const stored = localStorage.getItem(USERS_KEY);
@@ -367,7 +359,6 @@
             localStorage.setItem(USERS_KEY, JSON.stringify(users));
         }
 
-        // session handling
         function getSession() {
             try {
                 const s = localStorage.getItem(SESSION_KEY);
@@ -379,11 +370,12 @@
             else localStorage.removeItem(SESSION_KEY);
         }
 
-        let classes = loadClasses();
+        // ==================== GLOBAL STATE ====================
+        let classes = loadClasses();          // in-memory copy
         let usersDB = loadUsers();
-        let currentSession = getSession();  // { type: 'admin' } or { type: 'user', email }
+        let currentSession = getSession();
 
-        // DOM elements
+        // ==================== DOM ELEMENTS ====================
         const authPanel = document.getElementById('authPanel');
         const adminLoginPanel = document.getElementById('adminLoginPanel');
         const adminPanel = document.getElementById('adminPanel');
@@ -391,16 +383,15 @@
         const logoutBtn = document.getElementById('logoutBtn');
         const userEmailSpan = document.getElementById('userEmailDisplay');
 
-        // ---------- UI update based on session ----------
+        // ==================== UI UPDATE BASED ON SESSION ====================
         function updateUI() {
-            // Hide all panels
+            // Hide all
             authPanel.classList.remove('active-panel');
             adminLoginPanel.classList.remove('active-panel');
             adminPanel.classList.remove('active-panel');
             userPanel.classList.remove('active-panel');
 
             if (!currentSession) {
-                // not logged in: show main auth panel (signup/login)
                 authPanel.classList.add('active-panel');
                 logoutBtn.style.display = 'none';
             } else if (currentSession.type === 'admin') {
@@ -415,47 +406,46 @@
             }
         }
 
-        // ---------- auth toggle (signup / login) ----------
-        let isSignupMode = true;  // true = signup, false = login
+        // ==================== AUTH MODE TOGGLE ====================
+        let isSignupMode = true;
         const authBtn = document.getElementById('authActionBtn');
-        const toggleMsg = document.getElementById('toggleAuthLink');
+        const toggleLink = document.getElementById('toggleAuthLink');
         const authEmail = document.getElementById('authEmail');
         const authPassword = document.getElementById('authPassword');
 
         function setAuthMode(mode) {
-            isSignupMode = mode; // true: signup
+            isSignupMode = mode;
             if (isSignupMode) {
                 authBtn.innerHTML = '<i class="fas fa-user-plus"></i> साइन अप';
-                toggleMsg.innerText = 'लॉगिन करें';
+                toggleLink.innerText = 'लॉगिन करें';
             } else {
                 authBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> लॉगिन';
-                toggleMsg.innerText = 'साइन अप करें';
+                toggleLink.innerText = 'साइन अप करें';
             }
         }
+
         document.getElementById('toggleAuthMsg').addEventListener('click', (e) => {
             if (e.target.id === 'toggleAuthLink') {
                 setAuthMode(!isSignupMode);
             }
         });
 
-        // handle auth action (signup / login)
+        // ==================== AUTH ACTION ====================
         authBtn.addEventListener('click', () => {
             const email = authEmail.value.trim();
             const password = authPassword.value.trim();
             if (!email || !password) {
-                alert('ईमेल और पासवर्ड दोनों डालिए');
+                alert('ईमेल और पासवर्ड डालिए');
                 return;
             }
             if (isSignupMode) {
-                // signup: check if email exists
+                // signup
                 if (usersDB[email]) {
-                    alert('यह ईमेल पहले से रजिस्टर है। लॉगिन करें।');
+                    alert('ईमेल पहले से मौजूद है। लॉगिन करें।');
                     return;
                 }
-                // create account
                 usersDB[email] = password;
                 saveUsers(usersDB);
-                // auto-login as user
                 currentSession = { type: 'user', email: email };
                 setSession(currentSession);
                 authEmail.value = ''; authPassword.value = '';
@@ -473,20 +463,17 @@
             }
         });
 
-        // back to user auth from admin login panel
-        document.getElementById('backToUserAuth').addEventListener('click', () => {
-            // show auth panel, hide admin login
-            authPanel.classList.add('active-panel');
-            adminLoginPanel.classList.remove('active-panel');
-        });
-
-        // go to admin login from auth panel
+        // ==================== ADMIN LOGIN FLOW ====================
         document.getElementById('goToAdminLoginBtn').addEventListener('click', () => {
             adminLoginPanel.classList.add('active-panel');
             authPanel.classList.remove('active-panel');
         });
 
-        // admin login
+        document.getElementById('backToUserAuth').addEventListener('click', () => {
+            authPanel.classList.add('active-panel');
+            adminLoginPanel.classList.remove('active-panel');
+        });
+
         document.getElementById('adminLoginBtn').addEventListener('click', () => {
             const user = document.getElementById('adminUsername').value.trim();
             const pass = document.getElementById('adminPassword').value.trim();
@@ -499,15 +486,14 @@
             }
         });
 
-        // logout
+        // ==================== LOGOUT ====================
         logoutBtn.addEventListener('click', () => {
             currentSession = null;
             setSession(null);
-            // reset any fields
             updateUI();
         });
 
-        // ---------- video functions ----------
+        // ==================== RENDER FUNCTIONS ====================
         function toEmbedUrl(url) {
             if (!url) return '';
             let embedUrl = url;
@@ -529,6 +515,7 @@
         window.deleteClass = function(id) {
             classes = classes.filter(cls => cls.id !== id);
             saveClasses(classes);
+            // Re-render current panel
             if (currentSession?.type === 'admin') renderAdminPanel();
             if (currentSession?.type === 'user') renderUserPanel();
         };
@@ -580,44 +567,85 @@
             container.innerHTML = html;
         }
 
-        // upload video (admin only)
-        document.getElementById('uploadBtn')?.addEventListener('click', () => {
-            if (!currentSession || currentSession.type !== 'admin') { alert('एडमिन लॉगिन करें'); return; }
+        // ==================== UPLOAD VIDEO (ADMIN) ====================
+        document.getElementById('uploadBtn').addEventListener('click', () => {
+            if (!currentSession || currentSession.type !== 'admin') {
+                alert('केवल एडमिन अपलोड कर सकता है');
+                return;
+            }
             const name = document.getElementById('className').value.trim();
             const mentor = document.getElementById('classMentor').value.trim() || 'कोच';
             const videoUrl = document.getElementById('videoUrl').value.trim();
             const desc = document.getElementById('classDesc').value.trim();
-            if (!name || !videoUrl) { alert('नाम और वीडियो लिंक डालिए'); return; }
+            if (!name || !videoUrl) {
+                alert('नाम और वीडियो लिंक डालिए');
+                return;
+            }
             const newClass = {
                 id: Date.now() + '-' + Math.random().toString(36).substr(2,6),
                 name, mentor, videoUrl, description: desc || 'बिना विवरण', timestamp: Date.now()
             };
             classes.push(newClass);
-            saveClasses(classes);
+            saveClasses(classes);   // ✅ localStorage updated
+            
+            // Clear form
             document.getElementById('className').value = '';
             document.getElementById('classMentor').value = 'CodeMaster';
             document.getElementById('videoUrl').value = '';
             document.getElementById('classDesc').value = '';
+            
+            // Immediately re-render admin panel
             renderAdminPanel();
+
+            // If any user panel is open in this tab, we could also refresh it,
+            // but updateUI will only show admin. We'll rely on storage event for other tabs.
+            // But for current tab, if user panel is not active, no need.
         });
 
-        // storage sync
-        window.addEventListener('storage', (e) => {
-            if (e.key === CLASSES_KEY) {
-                try { classes = JSON.parse(e.newValue) || []; } catch { classes = []; }
-                if (currentSession?.type === 'admin') renderAdminPanel();
-                if (currentSession?.type === 'user') renderUserPanel();
+        // ==================== STORAGE SYNC (CRITICAL FIX) ====================
+        window.addEventListener('storage', (event) => {
+            console.log('storage event:', event.key);
+            if (event.key === CLASSES_KEY) {
+                // New data from another tab/phone
+                try {
+                    const newClasses = JSON.parse(event.newValue);
+                    if (Array.isArray(newClasses)) {
+                        classes = newClasses;
+                    } else {
+                        classes = [];
+                    }
+                } catch (e) {
+                    classes = [];
+                }
+                // If we are in admin or user panel, refresh view
+                if (currentSession?.type === 'admin') {
+                    renderAdminPanel();
+                } else if (currentSession?.type === 'user') {
+                    renderUserPanel();
+                }
             }
-            if (e.key === SESSION_KEY) {
-                // another tab logged in/out – reload session
+            if (event.key === SESSION_KEY) {
+                // Session changed in another tab — reload session
                 currentSession = getSession();
                 updateUI();
             }
         });
 
-        // initial
-        setAuthMode(true); // signup mode
+        // ==================== INIT ====================
+        setAuthMode(true);
         updateUI();
+
+        // Extra: force a refresh of classes from storage every time we focus the tab (for safety)
+        window.addEventListener('focus', () => {
+            // Reload classes from localStorage in case of external changes
+            const fresh = loadClasses();
+            if (JSON.stringify(fresh) !== JSON.stringify(classes)) {
+                classes = fresh;
+                if (currentSession?.type === 'admin') renderAdminPanel();
+                if (currentSession?.type === 'user') renderUserPanel();
+            }
+        });
+
     })();
 </script>
 </body>

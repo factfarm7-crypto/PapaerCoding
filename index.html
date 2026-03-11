@@ -3,11 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-    <title>कक्षा · कोडिंग क्लास (CROSS-DEVICE FIX)</title>
+    <title>कक्षा · कोडिंग क्लास (FIREBASE SERVER)</title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- Google Font Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs (Compat version for easy use) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body {
@@ -216,30 +221,23 @@
             border-radius: 30px;
             margin-left: 8px;
         }
-        .force-refresh-btn {
-            background: #3b82f6;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 40px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin-left: 8px;
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #2563eb;
         }
     </style>
 </head>
 <body>
 <div class="app-card">
     <div class="top-bar">
-        <span class="logo"><i class="fas fa-laptop-code"></i> कक्षा · कोडिंग <span class="sync-badge"><i class="fas fa-sync-alt"></i> CROSS-DEVICE</span></span>
+        <span class="logo"><i class="fas fa-cloud-upload-alt"></i> कक्षा · सर्वर <span class="sync-badge"><i class="fas fa-globe"></i> CLOUD</span></span>
         <div>
-            <button class="btn-outline" id="forceRefreshBtn" title="मजबूरी में refresh"><i class="fas fa-sync-alt"></i></button>
             <button class="btn-outline" id="logoutBtn" style="display: none;"><i class="fas fa-sign-out-alt"></i> लॉगआउट</button>
         </div>
     </div>
 
-    <!-- AUTH PANEL (Signup/Login + Admin link) -->
+    <!-- AUTH PANEL -->
     <div id="authPanel" class="panel active-panel">
         <h2>🔐 स्वागत</h2>
         <div class="subhead">साइन इन / लॉगिन करें</div>
@@ -260,23 +258,19 @@
             </div>
             <div class="separator"><span>या</span></div>
             <div class="admin-login-link">
-                <button id="goToAdminLoginBtn"><i class="fas fa-shield-alt"></i> एडमिन लॉगिन पेज</button>
+                <button id="goToAdminLoginBtn"><i class="fas fa-shield-alt"></i> एडमिन लॉगिन</button>
             </div>
         </div>
     </div>
 
-    <!-- ADMIN LOGIN PANEL (manual) -->
+    <!-- ADMIN LOGIN PANEL -->
     <div id="adminLoginPanel" class="panel">
         <h2>👑 एडमिन लॉगिन</h2>
         <div class="subhead">केवल एडमिन</div>
         <div class="auth-card">
             <div class="input-group">
-                <label><i class="fas fa-user-cog"></i> यूजरनेम</label>
-                <input type="text" id="adminUsername" placeholder="admin" value="twlig99@gmail.com">
-            </div>
-            <div class="input-group">
-                <label><i class="fas fa-lock"></i> पासवर्ड</label>
-                <input type="password" id="adminPassword" placeholder="••••" value="twlig99@gmail.com">
+                <label><i class="fas fa-user-cog"></i> एडमिन कोड</label>
+                <input type="password" id="adminCode" placeholder="एडमिन पासवर्ड डालें">
             </div>
             <button class="auth-btn" id="adminLoginBtn"><i class="fas fa-sign-in-alt"></i> एडमिन लॉगिन</button>
             <div class="auth-switch">
@@ -285,10 +279,10 @@
         </div>
     </div>
 
-    <!-- ADMIN PANEL (upload video) -->
+    <!-- ADMIN PANEL -->
     <div id="adminPanel" class="panel">
         <h2>📤 वीडियो अपलोड</h2>
-        <div class="subhead"><i class="fas fa-video"></i> एडमिन</div>
+        <div class="subhead"><i class="fas fa-video"></i> एडमिन (सभी फोन पर दिखेगा)</div>
         <div class="upload-form">
             <div class="input-group">
                 <label><i class="fas fa-heading"></i> क्लास का नाम</label>
@@ -299,14 +293,14 @@
                 <input type="text" id="classMentor" value="CodeMaster">
             </div>
             <div class="input-group">
-                <label><i class="fab fa-youtube"></i> वीडियो लिंक (YouTube embed)</label>
-                <input type="url" id="videoUrl" placeholder="https://www.youtube.com/embed/...">
+                <label><i class="fab fa-youtube"></i> वीडियो लिंक</label>
+                <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=...">
             </div>
             <div class="input-group">
                 <label><i class="fas fa-align-left"></i> विवरण</label>
                 <textarea id="classDesc" rows="2"></textarea>
             </div>
-            <button class="upload-btn" id="uploadBtn"><i class="fas fa-cloud-upload-alt"></i> अपलोड करो</button>
+            <button class="upload-btn" id="uploadBtn"><i class="fas fa-cloud-upload-alt"></i> सर्वर पर अपलोड करो</button>
         </div>
         <h3><i class="fas fa-trash-alt"></i> सभी वीडियो (हटाने के लिए)</h3>
         <div id="adminClassList" class="class-list"></div>
@@ -314,78 +308,39 @@
 
     <!-- USER PANEL -->
     <div id="userPanel" class="panel">
-        <h2>📱 मेरी क्लासेस</h2>
+        <h2>📱 सभी क्लासेस</h2>
         <div class="subhead" id="userEmailDisplay"><i class="fas fa-user-circle"></i> </div>
         <div id="userClassList" class="class-list"></div>
     </div>
 
     <footer>
-        <i class="fas fa-shield-alt"></i> एक यूजर = एक अकाउंट | <i class="fas fa-sync-alt"></i> फोन A → फोन B अब 100% sync
+        <i class="fas fa-globe"></i> सर्वर से लाइव डेटा | एक बार अपलोड, सबको दिखे
     </footer>
 </div>
 
 <script>
     (function() {
-        // ==================== STORAGE KEYS ====================
-        const CLASSES_KEY = 'coding_classes_video_final';
-        const USERS_KEY = 'coding_users_db_final';
-        const SESSION_KEY = 'coding_current_session_final';
+        // ==================== YOUR FIREBASE CONFIGURATION ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCICE56oUX1JOyMzj3lKs0uCtTTVGvZlC8",
+            authDomain: "codingclasses-18733.firebaseapp.com",
+            projectId: "codingclasses-18733",
+            storageBucket: "codingclasses-18733.firebasestorage.app",
+            messagingSenderId: "451393635366",
+            appId: "1:451393635366:web:bf7847defc9c778fff52e7",
+            measurementId: "G-QL5SVM660Z"
+        };
 
-        // ==================== DEFAULT DATA ====================
-        const defaultClasses = [
-            { id: '1', name: '🧠 Python झटपट', mentor: 'Amit Sir', description: 'Variables, loops, functions.', videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ', timestamp: Date.now() - 86400000 },
-            { id: '2', name: '🌐 Web डिजाइन', mentor: 'Neha Ma’am', description: 'HTML, CSS, Flexbox.', videoUrl: 'https://www.youtube.com/embed/3JluqTojuME', timestamp: Date.now() - 172800000 },
-            { id: '3', name: '📱 JavaScript मास्टर', mentor: 'Raj Sir', description: 'DOM, events, projects.', videoUrl: 'https://www.youtube.com/embed/W6NZfCO5SIk', timestamp: Date.now() - 3600000 }
-        ];
-        const defaultUsers = { "demo@class.com": "demo123" };
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        firebase.analytics();
+        
+        const db = firebase.firestore();
+        const auth = firebase.auth();
 
-        // ==================== LOAD / SAVE HELPERS ====================
-        function loadClasses() {
-            try {
-                const stored = localStorage.getItem(CLASSES_KEY);
-                if (stored) {
-                    return JSON.parse(stored);
-                }
-            } catch (e) {
-                console.warn("parse error", e);
-            }
-            localStorage.setItem(CLASSES_KEY, JSON.stringify(defaultClasses));
-            return [...defaultClasses];
-        }
-
-        function saveClasses(classes) {
-            localStorage.setItem(CLASSES_KEY, JSON.stringify(classes));
-            // Dispatch a custom event for same-tab updates
-            window.dispatchEvent(new Event('classesUpdated'));
-        }
-
-        function loadUsers() {
-            try {
-                const stored = localStorage.getItem(USERS_KEY);
-                if (stored) return JSON.parse(stored);
-            } catch (e) {}
-            localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
-            return { ...defaultUsers };
-        }
-        function saveUsers(users) {
-            localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        }
-
-        function getSession() {
-            try {
-                const s = localStorage.getItem(SESSION_KEY);
-                return s ? JSON.parse(s) : null;
-            } catch { return null; }
-        }
-        function setSession(session) {
-            if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-            else localStorage.removeItem(SESSION_KEY);
-        }
-
-        // ==================== GLOBAL STATE ====================
-        let classes = loadClasses();          // in-memory copy
-        let usersDB = loadUsers();
-        let currentSession = getSession();
+        // ==================== STATE ====================
+        let currentSession = null;
+        let unsubscribeClasses = null;
 
         // ==================== DOM ELEMENTS ====================
         const authPanel = document.getElementById('authPanel');
@@ -394,31 +349,26 @@
         const userPanel = document.getElementById('userPanel');
         const logoutBtn = document.getElementById('logoutBtn');
         const userEmailSpan = document.getElementById('userEmailDisplay');
-        const forceRefreshBtn = document.getElementById('forceRefreshBtn');
 
-        // ==================== FORCE REFRESH FUNCTION ====================
-        function forceRefreshFromStorage() {
-            console.log("Force refreshing classes from localStorage");
-            const freshClasses = loadClasses();
-            if (JSON.stringify(freshClasses) !== JSON.stringify(classes)) {
-                classes = freshClasses;
-                if (currentSession?.type === 'admin') {
-                    renderAdminPanel();
-                } else if (currentSession?.type === 'user') {
-                    renderUserPanel();
-                }
-                alert('✅ वीडियो रिफ्रेश हो गए!');
+        // ==================== ADMIN CODE ====================
+        const ADMIN_CODE = "admin@123"; // अपना पसंदीदा पासवर्ड डालें
+
+        // ==================== CHECK AUTH STATE ====================
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                console.log("User logged in:", user.email);
+                currentSession = { type: 'user', email: user.email };
+                updateUI();
             } else {
-                if (currentSession?.type === 'user' && classes.length === 0) {
-                    renderUserPanel(); // show empty message
+                console.log("User logged out");
+                if (currentSession?.type !== 'admin') {
+                    currentSession = null;
+                    updateUI();
                 }
-                alert('कोई नया वीडियो नहीं है');
             }
-        }
+        });
 
-        forceRefreshBtn.addEventListener('click', forceRefreshFromStorage);
-
-        // ==================== UI UPDATE BASED ON SESSION ====================
+        // ==================== UI UPDATE ====================
         function updateUI() {
             // Hide all
             authPanel.classList.remove('active-panel');
@@ -429,18 +379,52 @@
             if (!currentSession) {
                 authPanel.classList.add('active-panel');
                 logoutBtn.style.display = 'none';
+                if (unsubscribeClasses) {
+                    unsubscribeClasses();
+                    unsubscribeClasses = null;
+                }
             } else if (currentSession.type === 'admin') {
                 adminPanel.classList.add('active-panel');
                 logoutBtn.style.display = 'inline-flex';
-                renderAdminPanel();
+                setupClassesListener();
             } else if (currentSession.type === 'user') {
                 userPanel.classList.add('active-panel');
                 logoutBtn.style.display = 'inline-flex';
                 userEmailSpan.innerHTML = `<i class="fas fa-envelope"></i> ${currentSession.email}`;
-                // CRITICAL FIX: Reload classes from storage when user logs in
-                classes = loadClasses();
-                renderUserPanel();
+                setupClassesListener();
             }
+        }
+
+        // ==================== SETUP REAL-TIME CLASSES LISTENER ====================
+        function setupClassesListener() {
+            if (unsubscribeClasses) {
+                unsubscribeClasses();
+            }
+
+            unsubscribeClasses = db.collection("classes")
+                .orderBy("timestamp", "desc")
+                .onSnapshot((snapshot) => {
+                    const classes = [];
+                    snapshot.forEach((doc) => {
+                        classes.push({ id: doc.id, ...doc.data() });
+                    });
+                    
+                    console.log("Real-time update:", classes.length, "classes");
+                    
+                    if (currentSession?.type === 'admin') {
+                        renderAdminPanel(classes);
+                    } else if (currentSession?.type === 'user') {
+                        renderUserPanel(classes);
+                    }
+                }, (error) => {
+                    console.error("Listener error:", error);
+                    // Check if Firestore is enabled
+                    if (error.code === 'permission-denied') {
+                        alert('⚠️ Firestore Database enable करना भूल गए?\n\nFirebase Console → Firestore Database → Create Database → Start in test mode');
+                    } else {
+                        alert('डेटा लोड करने में समस्या: ' + error.message);
+                    }
+                });
         }
 
         // ==================== AUTH MODE TOGGLE ====================
@@ -468,39 +452,26 @@
         });
 
         // ==================== AUTH ACTION ====================
-        authBtn.addEventListener('click', () => {
+        authBtn.addEventListener('click', async () => {
             const email = authEmail.value.trim();
             const password = authPassword.value.trim();
+            
             if (!email || !password) {
                 alert('ईमेल और पासवर्ड डालिए');
                 return;
             }
-            if (isSignupMode) {
-                // signup
-                if (usersDB[email]) {
-                    alert('ईमेल पहले से मौजूद है। लॉगिन करें।');
-                    return;
-                }
-                usersDB[email] = password;
-                saveUsers(usersDB);
-                currentSession = { type: 'user', email: email };
-                setSession(currentSession);
-                authEmail.value = ''; authPassword.value = '';
-                // CRITICAL: Load fresh classes after signup
-                classes = loadClasses();
-                updateUI();
-            } else {
-                // login
-                if (usersDB[email] && usersDB[email] === password) {
-                    currentSession = { type: 'user', email: email };
-                    setSession(currentSession);
-                    authEmail.value = ''; authPassword.value = '';
-                    // CRITICAL: Load fresh classes after login
-                    classes = loadClasses();
-                    updateUI();
+
+            try {
+                if (isSignupMode) {
+                    await auth.createUserWithEmailAndPassword(email, password);
+                    alert('✅ अकाउंट बन गया!');
                 } else {
-                    alert('ईमेल या पासवर्ड गलत');
+                    await auth.signInWithEmailAndPassword(email, password);
                 }
+                authEmail.value = '';
+                authPassword.value = '';
+            } catch (error) {
+                alert('❌ एरर: ' + error.message);
             }
         });
 
@@ -516,38 +487,49 @@
         });
 
         document.getElementById('adminLoginBtn').addEventListener('click', () => {
-            const user = document.getElementById('adminUsername').value.trim();
-            const pass = document.getElementById('adminPassword').value.trim();
-            if (user === 'twlig99@gmail.com' && pass === 'twlig99@gmail.com') {
-                currentSession = { type: 'admin' };
-                setSession(currentSession);
-                // Load fresh classes for admin too
-                classes = loadClasses();
-                updateUI();
+            const code = document.getElementById('adminCode').value.trim();
+            if (code === ADMIN_CODE) {
+                // Sign out any existing user
+                if (auth.currentUser) {
+                    auth.signOut().then(() => {
+                        currentSession = { type: 'admin' };
+                        updateUI();
+                    });
+                } else {
+                    currentSession = { type: 'admin' };
+                    updateUI();
+                }
+                document.getElementById('adminCode').value = '';
             } else {
-                alert('गलत एडमिन क्रेडेंशियल');
+                alert('❌ गलत एडमिन कोड');
             }
         });
 
         // ==================== LOGOUT ====================
-        logoutBtn.addEventListener('click', () => {
-            currentSession = null;
-            setSession(null);
-            updateUI();
+        logoutBtn.addEventListener('click', async () => {
+            if (currentSession?.type === 'user') {
+                await auth.signOut();
+            } else {
+                currentSession = null;
+                updateUI();
+            }
         });
 
         // ==================== RENDER FUNCTIONS ====================
         function toEmbedUrl(url) {
             if (!url) return '';
-            let embedUrl = url;
+            
+            // Handle different YouTube URL formats
             if (url.includes('youtube.com/watch?v=')) {
                 const videoId = url.split('v=')[1]?.split('&')[0];
-                if (videoId) embedUrl = `https://www.youtube.com/embed/${videoId}`;
+                if (videoId) return `https://www.youtube.com/embed/${videoId}`;
             } else if (url.includes('youtu.be/')) {
                 const videoId = url.split('youtu.be/')[1]?.split('?')[0];
-                if (videoId) embedUrl = `https://www.youtube.com/embed/${videoId}`;
+                if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+            } else if (url.includes('youtube.com/embed/')) {
+                return url; // Already embed format
             }
-            return embedUrl;
+            return url; // Return as is if not YouTube
         }
 
         function escapeHtml(unsafe) {
@@ -555,23 +537,30 @@
             return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
-        window.deleteClass = function(id) {
-            classes = classes.filter(cls => cls.id !== id);
-            saveClasses(classes);
-            if (currentSession?.type === 'admin') renderAdminPanel();
-            if (currentSession?.type === 'user') renderUserPanel();
-        };
+        async function deleteClass(id) {
+            if (!confirm('क्या आप वाकई इस वीडियो को हटाना चाहते हैं?')) return;
+            
+            try {
+                await db.collection("classes").doc(id).delete();
+                console.log("Class deleted:", id);
+            } catch (error) {
+                alert('हटाने में एरर: ' + error.message);
+            }
+        }
 
-        function renderAdminPanel() {
+        window.deleteClass = deleteClass;
+
+        function renderAdminPanel(classes) {
             const container = document.getElementById('adminClassList');
             if (!container) return;
+            
             if (!classes.length) {
                 container.innerHTML = '<div class="empty-message"><i class="fas fa-video-slash"></i><br>कोई वीडियो नहीं</div>';
                 return;
             }
-            const sorted = [...classes].sort((a,b)=> (b.timestamp||0)-(a.timestamp||0));
+
             let html = '';
-            sorted.forEach(cls => {
+            classes.forEach(cls => {
                 const embedUrl = toEmbedUrl(cls.videoUrl || '');
                 html += `<div class="video-card">
                     <div class="video-thumb">${embedUrl ? `<iframe src="${embedUrl}"></iframe>` : '<div style="padding:20px;">no video</div>'}</div>
@@ -579,23 +568,26 @@
                         <h3>${escapeHtml(cls.name)}</h3>
                         <div class="mentor">${escapeHtml(cls.mentor)}</div>
                         <p>${escapeHtml(cls.description)}</p>
-                        <div class="admin-actions"><button class="delete-btn" onclick="deleteClass('${cls.id}')"><i class="fas fa-trash"></i> हटाएँ</button></div>
+                        <div class="admin-actions">
+                            <button class="delete-btn" onclick="deleteClass('${cls.id}')"><i class="fas fa-trash"></i> हटाएँ</button>
+                        </div>
                     </div>
                 </div>`;
             });
             container.innerHTML = html;
         }
 
-        function renderUserPanel() {
+        function renderUserPanel(classes) {
             const container = document.getElementById('userClassList');
             if (!container) return;
+            
             if (!classes.length) {
                 container.innerHTML = '<div class="empty-message"><i class="fas fa-film"></i><br>कोई वीडियो नहीं</div>';
                 return;
             }
-            const sorted = [...classes].sort((a,b)=> (b.timestamp||0)-(a.timestamp||0));
+
             let html = '';
-            sorted.forEach(cls => {
+            classes.forEach(cls => {
                 const embedUrl = toEmbedUrl(cls.videoUrl || '');
                 html += `<div class="video-card user-video">
                     <div class="video-thumb">${embedUrl ? `<iframe src="${embedUrl}" allowfullscreen></iframe>` : '<div>no video</div>'}</div>
@@ -609,75 +601,52 @@
             container.innerHTML = html;
         }
 
-        // ==================== UPLOAD VIDEO (ADMIN) ====================
-        document.getElementById('uploadBtn').addEventListener('click', () => {
+        // ==================== UPLOAD VIDEO ====================
+        document.getElementById('uploadBtn').addEventListener('click', async () => {
             if (!currentSession || currentSession.type !== 'admin') {
                 alert('केवल एडमिन अपलोड कर सकता है');
                 return;
             }
+
             const name = document.getElementById('className').value.trim();
             const mentor = document.getElementById('classMentor').value.trim() || 'कोच';
             const videoUrl = document.getElementById('videoUrl').value.trim();
             const desc = document.getElementById('classDesc').value.trim();
+
             if (!name || !videoUrl) {
                 alert('नाम और वीडियो लिंक डालिए');
                 return;
             }
-            const newClass = {
-                id: Date.now() + '-' + Math.random().toString(36).substr(2,6),
-                name, mentor, videoUrl, description: desc || 'बिना विवरण', timestamp: Date.now()
-            };
-            classes.push(newClass);
-            saveClasses(classes);   // ✅ localStorage updated
-            
-            // Clear form
-            document.getElementById('className').value = '';
-            document.getElementById('classMentor').value = 'CodeMaster';
-            document.getElementById('videoUrl').value = '';
-            document.getElementById('classDesc').value = '';
-            
-            // Immediately re-render admin panel
-            renderAdminPanel();
-            
-            // Show success message
-            alert('✅ वीडियो अपलोड हो गया! अब दूसरे फोन पर "Refresh" बटन दबाएँ');
-        });
 
-        // ==================== STORAGE SYNC (CRITICAL FIX) ====================
-        window.addEventListener('storage', (event) => {
-            console.log('storage event:', event.key);
-            if (event.key === CLASSES_KEY) {
-                // New data from another tab/phone
-                try {
-                    const newClasses = JSON.parse(event.newValue);
-                    if (Array.isArray(newClasses)) {
-                        classes = newClasses;
-                    } else {
-                        classes = [];
-                    }
-                } catch (e) {
-                    classes = [];
-                }
-                // If we are in admin or user panel, refresh view
-                if (currentSession?.type === 'admin') {
-                    renderAdminPanel();
-                } else if (currentSession?.type === 'user') {
-                    renderUserPanel();
-                }
-            }
-            if (event.key === SESSION_KEY) {
-                // Session changed in another tab — reload session
-                currentSession = getSession();
-                updateUI();
-            }
-        });
+            try {
+                const uploadBtn = document.getElementById('uploadBtn');
+                const originalText = uploadBtn.innerHTML;
+                uploadBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> अपलोड हो रहा...';
+                uploadBtn.disabled = true;
 
-        // Custom event for same-tab updates
-        window.addEventListener('classesUpdated', () => {
-            if (currentSession?.type === 'admin') {
-                renderAdminPanel();
-            } else if (currentSession?.type === 'user') {
-                renderUserPanel();
+                await db.collection("classes").add({
+                    name: name,
+                    mentor: mentor,
+                    videoUrl: videoUrl,
+                    description: desc || 'बिना विवरण',
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                document.getElementById('className').value = '';
+                document.getElementById('classMentor').value = 'CodeMaster';
+                document.getElementById('videoUrl').value = '';
+                document.getElementById('classDesc').value = '';
+
+                alert('✅ वीडियो सर्वर पर अपलोड हो गया! अब सबको दिखेगा');
+
+                uploadBtn.innerHTML = originalText;
+                uploadBtn.disabled = false;
+
+            } catch (error) {
+                alert('अपलोड एरर: ' + error.message);
+                const uploadBtn = document.getElementById('uploadBtn');
+                uploadBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> सर्वर पर अपलोड करो';
+                uploadBtn.disabled = false;
             }
         });
 
@@ -685,21 +654,17 @@
         setAuthMode(true);
         updateUI();
 
-        // Periodically check for updates (every 5 seconds) as a fallback
-        setInterval(() => {
-            if (currentSession?.type === 'user' || currentSession?.type === 'admin') {
-                const freshClasses = loadClasses();
-                if (JSON.stringify(freshClasses) !== JSON.stringify(classes)) {
-                    console.log('Auto-sync: classes changed');
-                    classes = freshClasses;
-                    if (currentSession.type === 'admin') {
-                        renderAdminPanel();
-                    } else if (currentSession.type === 'user') {
-                        renderUserPanel();
-                    }
+        // Check if Firestore is accessible
+        db.collection("classes").limit(1).get()
+            .then(() => {
+                console.log("Firestore is accessible");
+            })
+            .catch((error) => {
+                console.error("Firestore error:", error);
+                if (error.code === 'permission-denied') {
+                    alert('⚠️ Firestore Database enable करें:\n\n1. Firebase Console खोलें\n2. Firestore Database पर जाएं\n3. "Create Database" बटन दबाएं\n4. "Start in test mode" चुनें');
                 }
-            }
-        }, 5000);
+            });
 
     })();
 </script>
